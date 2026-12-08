@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>W4B Store | Gaming Vouchers & Top-Ups</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -24,6 +23,7 @@
       border-color: #38bdf8;
       box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.15);
     }
+    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: #0b0f19; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
@@ -39,6 +39,7 @@
   <!-- Navbar -->
   <nav class="glass sticky top-0 z-40 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand -->
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('store')">
         <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-cyan-500/20">
           W4B
@@ -47,15 +48,20 @@
           <span class="font-extrabold text-xl tracking-tight text-white">W4B <span class="text-cyan-400">Store</span></span>
         </div>
       </div>
-      <div class="flex items-center gap-2 sm:gap-4" id="nav-actions"></div>
+
+      <!-- Nav Links & Auth -->
+      <div class="flex items-center gap-2 sm:gap-4" id="nav-actions">
+        <!-- Populated dynamically by JS -->
+      </div>
     </div>
   </nav>
 
   <!-- Main Content -->
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <!-- VIEW 1: STOREFRONT -->
+    <!-- ==================== VIEW 1: STOREFRONT ==================== -->
     <section id="view-store" class="space-y-8">
+      <!-- Hero Banner -->
       <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 border border-slate-800 p-6 sm:p-10">
         <div class="relative z-10 max-w-2xl space-y-3">
           <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
@@ -90,10 +96,12 @@
       </div>
 
       <!-- Products Grid -->
-      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <!-- Populated dynamically -->
+      </div>
     </section>
 
-    <!-- VIEW 2: CLIENT ORDERS -->
+    <!-- ==================== VIEW 2: CLIENT ORDERS ==================== -->
     <section id="view-orders" class="hidden space-y-6">
       <div class="flex items-center justify-between">
         <div>
@@ -104,10 +112,12 @@
           <i class="fas fa-arrow-left mr-1.5"></i> Back to Store
         </button>
       </div>
-      <div id="client-orders-list" class="space-y-4"></div>
+      <div id="client-orders-list" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
     </section>
 
-    <!-- VIEW 3: ADMIN PANEL -->
+    <!-- ==================== VIEW 3: ADMIN PANEL ==================== -->
     <section id="view-admin" class="hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
@@ -124,7 +134,7 @@
         </div>
       </div>
 
-      <!-- Admin Tab 1: Orders -->
+      <!-- Admin Tab 1: Orders Management -->
       <div id="admin-tab-orders" class="space-y-4">
         <div class="flex justify-between items-center">
           <h3 class="font-semibold text-lg text-white">Customer Orders & Payment Screenshots</h3>
@@ -133,7 +143,7 @@
         <div id="admin-orders-list" class="space-y-4"></div>
       </div>
 
-      <!-- Admin Tab 2: Products -->
+      <!-- Admin Tab 2: Products Management -->
       <div id="admin-tab-products" class="hidden space-y-6">
         <div class="glass p-5 rounded-xl space-y-4">
           <h3 class="font-semibold text-lg text-white" id="prod-form-title">Add New Gaming Voucher</h3>
@@ -171,10 +181,11 @@
         </div>
       </div>
 
-      <!-- Admin Tab 3: Payments -->
+      <!-- Admin Tab 3: Payment Settings -->
       <div id="admin-tab-payments" class="hidden max-w-2xl">
         <form onsubmit="savePaymentSettings(event)" class="glass p-6 rounded-xl space-y-5">
           <h3 class="font-semibold text-lg text-white border-b border-slate-800 pb-3">Configure Easypaisa & JazzCash Details</h3>
+          
           <div class="space-y-3 p-4 rounded-lg bg-emerald-950/20 border border-emerald-800/40">
             <div class="font-bold text-emerald-400 flex items-center gap-2">
               <i class="fas fa-wallet"></i> Easypaisa Account Details
@@ -216,19 +227,21 @@
 
   </main>
 
-  <!-- MODAL: AUTH -->
+  <!-- ==================== MODAL: GMAIL AUTH (CLIENT & ADMIN) ==================== -->
   <div id="auth-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass max-w-md w-full rounded-2xl p-6 space-y-5 relative">
       <button onclick="closeModal('auth-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
         <i class="fas fa-times text-lg"></i>
       </button>
 
+      <!-- Tabs -->
       <div class="flex border-b border-slate-800 gap-4 text-sm font-semibold">
         <button onclick="switchAuthMode('login')" id="auth-tab-login" class="pb-2.5 border-b-2 border-cyan-500 text-cyan-400">Client Login</button>
         <button onclick="switchAuthMode('register')" id="auth-tab-register" class="pb-2.5 border-b-2 border-transparent text-slate-400">Register Gmail</button>
         <button onclick="switchAuthMode('admin')" id="auth-tab-admin" class="pb-2.5 border-b-2 border-transparent text-amber-400 ml-auto"><i class="fas fa-shield-alt mr-1"></i>Admin</button>
       </div>
 
+      <!-- Client Login Form -->
       <form id="form-login" onsubmit="handleClientLogin(event)" class="space-y-4">
         <div>
           <label class="text-xs text-slate-400">Gmail Address</label>
@@ -243,6 +256,7 @@
         </button>
       </form>
 
+      <!-- Client Register Form -->
       <form id="form-register" onsubmit="handleClientRegister(event)" class="hidden space-y-4">
         <div>
           <label class="text-xs text-slate-400">Full Name</label>
@@ -261,6 +275,7 @@
         </button>
       </form>
 
+      <!-- Admin Secret Key Login Form -->
       <form id="form-admin" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
         <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300">
           Restricted Area: Only authorized W4B Store Administrator can access.
@@ -280,7 +295,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CHECKOUT -->
+  <!-- ==================== MODAL: CHECKOUT & SCREENSHOT UPLOAD ==================== -->
   <div id="checkout-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass max-w-lg w-full rounded-2xl p-6 space-y-5 relative max-h-[92vh] overflow-y-auto">
       <button onclick="closeModal('checkout-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
@@ -296,11 +311,13 @@
       <form onsubmit="submitOrder(event)" class="space-y-4">
         <input type="hidden" id="checkout-prod-id">
 
+        <!-- Player ID -->
         <div>
           <label class="text-xs font-medium text-slate-300">Player ID / In-Game UID / Delivery Email *</label>
           <input type="text" id="order-player-id" required placeholder="e.g. 5123456789 (PUBG ID)" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-cyan-500 focus:outline-none">
         </div>
 
+        <!-- Payment Method Selection -->
         <div>
           <label class="text-xs font-medium text-slate-300">Select Payment Method *</label>
           <div class="grid grid-cols-2 gap-3 mt-1.5">
@@ -319,8 +336,12 @@
           </div>
         </div>
 
-        <div id="payment-details-box" class="p-4 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2"></div>
+        <!-- Admin Payment Account Info Box -->
+        <div id="payment-details-box" class="p-4 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2">
+          <!-- Populated dynamically -->
+        </div>
 
+        <!-- Transaction ID & Screenshot Upload -->
         <div>
           <label class="text-xs font-medium text-slate-300">Transaction ID (TID) *</label>
           <input type="text" id="order-tid" required placeholder="e.g. 12345678901" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none">
@@ -340,34 +361,31 @@
     </div>
   </div>
 
-  <!-- MODAL: SCREENSHOT VIEWER -->
+  <!-- ==================== MODAL: SCREENSHOT VIEWER ==================== -->
   <div id="image-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4" onclick="closeModal('image-modal')">
     <img id="full-screenshot-img" class="max-w-full max-h-[88vh] rounded-xl border border-slate-700 shadow-2xl">
   </div>
 
+  <!-- Footer -->
   <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
     &copy; 2026 <strong class="text-slate-300">W4B Store</strong>. All rights reserved. Secure Gaming Vouchers via Easypaisa & JazzCash.
   </footer>
 
   <script>
-    // ==================== SUPABASE CONFIG ====================
-    const SUPABASE_URL =  "https://dukmocdneugxmvqkwasi.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_vHVLl1r4wRKU3CuARg8wUQ_UgybyJA-";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
     // ==================== ADMIN CREDENTIALS ====================
     const ADMIN_EMAIL = "chaudharyasadalii2005@gmail.com";
     const ADMIN_SECRET = "@Asad5670760566";
 
+    // ==================== INITIAL DATA SEEDING ====================
     const defaultProducts = [
-      { id: 'p1', name: 'PUBG Mobile 60 UC', category: 'PUBG', price: 280, description: 'Instant Global Player ID Top-Up' },
-      { id: 'p2', name: 'PUBG Mobile 325 UC', category: 'PUBG', price: 1380, description: '300 + 25 Bonus UC Global' },
-      { id: 'p3', name: 'PUBG Mobile 660 UC', category: 'PUBG', price: 2750, description: '600 + 60 Bonus UC Global' },
-      { id: 'p4', name: 'Free Fire 100 Diamonds', category: 'Free Fire', price: 260, description: 'Direct UID Top-Up' },
-      { id: 'p5', name: 'Free Fire 520 Diamonds', category: 'Free Fire', price: 1290, description: 'Direct UID Top-Up' },
-      { id: 'p6', name: 'Valorant 475 VP', category: 'Valorant', price: 1450, description: 'Digital Redeem Code' },
-      { id: 'p7', name: 'Google Play $10 Gift Card', category: 'Gift Cards', price: 2950, description: 'US Region Digital Code' },
-      { id: 'p8', name: 'Steam Wallet $5 Code', category: 'Gift Cards', price: 1500, description: 'Global Redeem Voucher' }
+      { id: 'p1', name: 'PUBG Mobile 60 UC', category: 'PUBG', price: 280, desc: 'Instant Global Player ID Top-Up' },
+      { id: 'p2', name: 'PUBG Mobile 325 UC', category: 'PUBG', price: 1380, desc: '300 + 25 Bonus UC Global' },
+      { id: 'p3', name: 'PUBG Mobile 660 UC', category: 'PUBG', price: 2750, desc: '600 + 60 Bonus UC Global' },
+      { id: 'p4', name: 'Free Fire 100 Diamonds', category: 'Free Fire', price: 260, desc: 'Direct UID Top-Up' },
+      { id: 'p5', name: 'Free Fire 520 Diamonds', category: 'Free Fire', price: 1290, desc: 'Direct UID Top-Up' },
+      { id: 'p6', name: 'Valorant 475 VP', category: 'Valorant', price: 1450, desc: 'Digital Redeem Code' },
+      { id: 'p7', name: 'Google Play $10 Gift Card', category: 'Gift Cards', price: 2950, desc: 'US Region Digital Code' },
+      { id: 'p8', name: 'Steam Wallet $5 Code', category: 'Gift Cards', price: 1500, desc: 'Global Redeem Voucher' }
     ];
 
     const defaultPayments = {
@@ -375,17 +393,31 @@
       jazzcash: { title: 'Asad Ali', number: '0301-0000000' }
     };
 
+    if (!localStorage.getItem('w4b_products')) {
+      localStorage.setItem('w4b_products', JSON.stringify(defaultProducts));
+    }
+    if (!localStorage.getItem('w4b_payments')) {
+      localStorage.setItem('w4b_payments', JSON.stringify(defaultPayments));
+    }
     if (!localStorage.getItem('w4b_users')) {
       localStorage.setItem('w4b_users', JSON.stringify([]));
     }
+    if (!localStorage.getItem('w4b_orders')) {
+      localStorage.setItem('w4b_orders', JSON.stringify([]));
+    }
 
+    // ==================== STATE ====================
     let currentUser = JSON.parse(sessionStorage.getItem('w4b_session')) || null;
     let activeCategory = 'All';
     let compressedScreenshotBase64 = '';
-    let cachedProducts = [];
-    let cachedPayments = defaultPayments;
 
+    // ==================== HELPERS ====================
+    const getProducts = () => JSON.parse(localStorage.getItem('w4b_products'));
+    const saveProducts = (data) => localStorage.setItem('w4b_products', JSON.stringify(data));
+    const getPayments = () => JSON.parse(localStorage.getItem('w4b_payments'));
     const getUsers = () => JSON.parse(localStorage.getItem('w4b_users'));
+    const getOrders = () => JSON.parse(localStorage.getItem('w4b_orders'));
+    const saveOrders = (data) => localStorage.setItem('w4b_orders', JSON.stringify(data));
 
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
@@ -403,33 +435,7 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // ==================== CLOUD SYNC HELPERS ====================
-    async function syncProductsFromCloud() {
-      const { data, error } = await db.from('products').select('*').order('created_at', { ascending: true });
-      if (error) {
-        console.error(error);
-        cachedProducts = defaultProducts;
-        return;
-      }
-      if (!data || data.length === 0) {
-        await db.from('products').upsert(defaultProducts);
-        cachedProducts = defaultProducts;
-      } else {
-        cachedProducts = data;
-      }
-    }
-
-    async function syncPaymentsFromCloud() {
-      const { data, error } = await db.from('payments').select('*').eq('id', 1).single();
-      if (!error && data) {
-        cachedPayments = {
-          easypaisa: { title: data.ep_title, number: data.ep_number },
-          jazzcash: { title: data.jc_title, number: data.jc_number }
-        };
-      }
-    }
-
-    // ==================== NAV & VIEWS ====================
+    // ==================== NAVIGATION & VIEWS ====================
     function renderNav() {
       const nav = document.getElementById('nav-actions');
       if (!currentUser) {
@@ -458,29 +464,24 @@
       }
     }
 
-    async function switchView(viewName) {
+    function switchView(viewName) {
       ['view-store', 'view-orders', 'view-admin'].forEach(v => document.getElementById(v).classList.add('hidden'));
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
 
-      if (viewName === 'store') {
-        await syncProductsFromCloud();
-        renderProducts();
-      }
-      if (viewName === 'orders') await renderClientOrders();
+      if (viewName === 'store') renderProducts();
+      if (viewName === 'orders') renderClientOrders();
       if (viewName === 'admin') {
         if (!currentUser || currentUser.role !== 'admin') {
           switchView('store');
           return showToast('Unauthorized Access!', 'error');
         }
-        await syncProductsFromCloud();
-        await syncPaymentsFromCloud();
-        await renderAdminOrders();
+        renderAdminOrders();
         renderAdminProducts();
         loadPaymentSettingsForm();
       }
     }
 
-    // ==================== AUTH ====================
+    // ==================== AUTHENTICATION ====================
     function openAuthModal(mode) {
       switchAuthMode(mode);
       openModal('auth-modal');
@@ -504,11 +505,17 @@
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
       const pass = document.getElementById('reg-pass').value;
 
-      if (!email.endsWith('@gmail.com')) return showToast('Please use a valid @gmail.com address.', 'error');
-      if (email === ADMIN_EMAIL) return showToast('This email is reserved for Administration.', 'error');
+      if (!email.endsWith('@gmail.com')) {
+        return showToast('Please use a valid @gmail.com address.', 'error');
+      }
+      if (email === ADMIN_EMAIL) {
+        return showToast('This email is reserved for Administration.', 'error');
+      }
 
       const users = getUsers();
-      if (users.some(u => u.email === email)) return showToast('Gmail already registered. Please login.', 'error');
+      if (users.some(u => u.email === email)) {
+        return showToast('Gmail already registered. Please login.', 'error');
+      }
 
       const newUser = { name, email, pass, role: 'client' };
       users.push(newUser);
@@ -526,8 +533,11 @@
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const pass = document.getElementById('login-pass').value;
 
-      const user = getUsers().find(u => u.email === email && u.pass === pass);
-      if (!user) return showToast('Invalid Gmail or Password.', 'error');
+      const users = getUsers();
+      const user = users.find(u => u.email === email && u.pass === pass);
+      if (!user) {
+        return showToast('Invalid Gmail or Password.', 'error');
+      }
 
       currentUser = user;
       sessionStorage.setItem('w4b_session', JSON.stringify(currentUser));
@@ -561,7 +571,7 @@
       showToast('Logged out successfully.');
     }
 
-    // ==================== STOREFRONT ====================
+    // ==================== STOREFRONT & PRODUCTS ====================
     function filterCategory(cat) {
       activeCategory = cat;
       document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -575,9 +585,9 @@
     function renderProducts() {
       const grid = document.getElementById('products-grid');
       const query = document.getElementById('search-input').value.toLowerCase();
-      const products = cachedProducts.filter(p => {
+      const products = getProducts().filter(p => {
         const matchCat = activeCategory === 'All' || p.category === activeCategory;
-        const matchSearch = p.name.toLowerCase().includes(query) || (p.description || '').toLowerCase().includes(query);
+        const matchSearch = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
         return matchCat && matchSearch;
       });
 
@@ -596,8 +606,9 @@
               <i class="fas fa-bolt text-amber-400 text-xs" title="Fast Delivery"></i>
             </div>
             <h3 class="font-bold text-lg text-white">${p.name}</h3>
-            <p class="text-xs text-slate-400">${p.description}</p>
+            <p class="text-xs text-slate-400">${p.desc}</p>
           </div>
+
           <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between">
             <div>
               <span class="text-xs text-slate-400 block">Price</span>
@@ -611,8 +622,8 @@
       `).join('');
     }
 
-    // ==================== CHECKOUT & ORDERS ====================
-    async function openCheckout(prodId) {
+    // ==================== CHECKOUT & SCREENSHOT COMPRESSION ====================
+    function openCheckout(prodId) {
       if (!currentUser) {
         openAuthModal('login');
         return showToast('Please register or login with Gmail to purchase.', 'error');
@@ -621,10 +632,8 @@
         return showToast('Admin cannot place client orders.', 'error');
       }
 
-      const prod = cachedProducts.find(p => p.id === prodId);
+      const prod = getProducts().find(p => p.id === prodId);
       if (!prod) return;
-
-      await syncPaymentsFromCloud();
 
       document.getElementById('checkout-prod-id').value = prod.id;
       document.getElementById('checkout-prod-name').innerText = prod.name;
@@ -641,7 +650,8 @@
 
     function updateCheckoutPaymentBox() {
       const method = document.querySelector('input[name="pay_method"]:checked').value;
-      const acc = method === 'Easypaisa' ? cachedPayments.easypaisa : cachedPayments.jazzcash;
+      const payments = getPayments();
+      const acc = method === 'Easypaisa' ? payments.easypaisa : payments.jazzcash;
       const colorClass = method === 'Easypaisa' ? 'text-emerald-400' : 'text-red-400';
 
       document.getElementById('payment-details-box').innerHTML = `
@@ -652,7 +662,7 @@
         <div class="flex justify-between items-center pt-1">
           <div>
             <p class="text-xs text-slate-400">Account Title: <strong class="text-white">${acc.title}</strong></p>
-            <p class="text-sm font-extrabold text-white mt-0.5">${acc.number}</p>
+            <p class="text-sm font-extrabold text-white mt-0.5" id="copy-acc-num">${acc.number}</p>
           </div>
           <button type="button" onclick="copyText('${acc.number}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-400 font-semibold">
             <i class="fas fa-copy mr-1"></i> Copy
@@ -674,14 +684,15 @@
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
+          // Compress image so LocalStorage stays fast and reliable
           const canvas = document.createElement('canvas');
-          const maxW = 550;
+          const maxW = 600;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          compressedScreenshotBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          compressedScreenshotBase64 = canvas.toDataURL('image/jpeg', 0.7);
 
           const prev = document.getElementById('screenshot-preview');
           prev.src = compressedScreenshotBase64;
@@ -692,52 +703,48 @@
       reader.readAsDataURL(file);
     }
 
-    async function submitOrder(e) {
+    function submitOrder(e) {
       e.preventDefault();
-      if (!compressedScreenshotBase64) return showToast('Please upload a payment screenshot.', 'error');
+      if (!compressedScreenshotBase64) {
+        return showToast('Please upload a payment screenshot.', 'error');
+      }
 
       const prodId = document.getElementById('checkout-prod-id').value;
-      const prod = cachedProducts.find(p => p.id === prodId);
+      const prod = getProducts().find(p => p.id === prodId);
       const playerId = document.getElementById('order-player-id').value.trim();
       const method = document.querySelector('input[name="pay_method"]:checked').value;
       const tid = document.getElementById('order-tid').value.trim();
 
       const newOrder = {
         id: 'ORD-' + Date.now().toString().slice(-6),
-        user_email: currentUser.email,
-        user_name: currentUser.name,
-        product_name: prod.name,
-        price: Number(prod.price),
-        player_id: playerId,
+        userEmail: currentUser.email,
+        userName: currentUser.name,
+        productName: prod.name,
+        price: prod.price,
+        playerId,
         method,
         tid,
         screenshot: compressedScreenshotBase64,
         status: 'Pending',
-        admin_note: '',
-        created_at: new Date().toLocaleString()
+        adminNote: '',
+        createdAt: new Date().toLocaleString()
       };
 
-      const { error } = await db.from('orders').insert([newOrder]);
-      if (error) {
-        console.error(error);
-        return showToast('Order submit nahi ho saka. Supabase setup check karein.', 'error');
-      }
+      const orders = getOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
 
       closeModal('checkout-modal');
       showToast('Order submitted! Waiting for Admin confirmation.');
       switchView('orders');
     }
 
-    async function renderClientOrders() {
+    // ==================== CLIENT ORDERS VIEW ====================
+    function renderClientOrders() {
       const list = document.getElementById('client-orders-list');
-      list.innerHTML = `<div class="glass p-6 rounded-xl text-center text-slate-400">Loading orders...</div>`;
+      const orders = getOrders().filter(o => o.userEmail === currentUser.email);
 
-      const { data: orders, error } = await db
-        .from('orders')
-        .select('*')
-        .eq('user_email', currentUser.email);
-
-      if (error || !orders || orders.length === 0) {
+      if (orders.length === 0) {
         list.innerHTML = `<div class="glass p-8 rounded-xl text-center text-slate-400">You have not placed any orders yet.</div>`;
         return;
       }
@@ -756,10 +763,10 @@
                 <span class="font-mono text-xs text-slate-400">#${o.id}</span>
                 ${statusBadge}
               </div>
-              <h4 class="font-bold text-lg text-white">${o.product_name} <span class="text-emerald-400 text-sm">(Rs. ${o.price})</span></h4>
-              <p class="text-xs text-slate-400">Player ID: <strong class="text-slate-200">${o.player_id}</strong> • Method: <strong class="text-slate-200">${o.method}</strong> (TID: ${o.tid})</p>
-              <p class="text-xs text-slate-500">${o.created_at}</p>
-              ${o.admin_note ? `<div class="mt-2 p-2.5 rounded-lg bg-cyan-950/40 border border-cyan-800/50 text-xs text-cyan-300"><strong>Admin Note / Code:</strong> ${o.admin_note}</div>` : ''}
+              <h4 class="font-bold text-lg text-white">${o.productName} <span class="text-emerald-400 text-sm">(Rs. ${o.price})</span></h4>
+              <p class="text-xs text-slate-400">Player ID: <strong class="text-slate-200">${o.playerId}</strong> • Method: <strong class="text-slate-200">${o.method}</strong> (TID: ${o.tid})</p>
+              <p class="text-xs text-slate-500">${o.createdAt}</p>
+              ${o.adminNote ? `<div class="mt-2 p-2.5 rounded-lg bg-cyan-950/40 border border-cyan-800/50 text-xs text-cyan-300"><strong>Admin Note / Code:</strong> ${o.adminNote}</div>` : ''}
             </div>
             <div class="flex sm:flex-col items-center justify-end gap-2">
               <button onclick="viewImage('${o.screenshot}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
@@ -776,7 +783,7 @@
       openModal('image-modal');
     }
 
-    // ==================== ADMIN ====================
+    // ==================== ADMIN PANEL FUNCTIONS ====================
     function switchAdminTab(tab) {
       ['orders', 'products', 'payments'].forEach(t => {
         document.getElementById(`admin-tab-${t}`).classList.add('hidden');
@@ -786,16 +793,9 @@
       document.getElementById(`tab-btn-${tab}`).className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-cyan-600 text-white';
     }
 
-    async function renderAdminOrders() {
+    function renderAdminOrders() {
       const list = document.getElementById('admin-orders-list');
-      list.innerHTML = `<div class="glass p-6 rounded-xl text-center text-slate-400">Loading customer orders...</div>`;
-
-      const { data: orders, error } = await db.from('orders').select('*');
-      if (error || !orders) {
-        list.innerHTML = `<div class="glass p-8 rounded-xl text-center text-slate-400">No customer orders yet.</div>`;
-        return;
-      }
-
+      const orders = getOrders();
       const pendingCount = orders.filter(o => o.status === 'Pending').length;
       document.getElementById('pending-count-badge').innerText = `${pendingCount} Pending Orders`;
 
@@ -812,12 +812,12 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-mono text-xs bg-slate-800 px-2 py-0.5 rounded text-slate-300">#${o.id}</span>
               <span class="text-xs font-bold ${o.status === 'Authorized' ? 'text-emerald-400' : o.status === 'Rejected' ? 'text-red-400' : 'text-amber-400'}">${o.status.toUpperCase()}</span>
-              <span class="text-xs text-slate-500">• ${o.created_at}</span>
+              <span class="text-xs text-slate-500">• ${o.createdAt}</span>
             </div>
-            <h4 class="font-bold text-white text-base">${o.product_name} — <span class="text-emerald-400">Rs. ${o.price}</span></h4>
-            <p class="text-xs text-slate-300">Client: <strong>${o.user_name}</strong> (${o.user_email})</p>
-            <p class="text-xs text-slate-300">Player ID: <span class="text-cyan-400 font-semibold">${o.player_id}</span> | Payment: <strong>${o.method}</strong> | TID: <span class="font-mono text-amber-300">${o.tid}</span></p>
-            ${o.admin_note ? `<p class="text-xs text-cyan-400">Note: ${o.admin_note}</p>` : ''}
+            <h4 class="font-bold text-white text-base">${o.productName} — <span class="text-emerald-400">Rs. ${o.price}</span></h4>
+            <p class="text-xs text-slate-300">Client: <strong>${o.userName}</strong> (${o.userEmail})</p>
+            <p class="text-xs text-slate-300">Player ID: <span class="text-cyan-400 font-semibold">${o.playerId}</span> | Payment: <strong>${o.method}</strong> | TID: <span class="font-mono text-amber-300">${o.tid}</span></p>
+            ${o.adminNote ? `<p class="text-xs text-cyan-400">Note: ${o.adminNote}</p>` : ''}
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -837,32 +837,34 @@
       `).join('');
     }
 
-    async function authorizeOrder(orderId, newStatus) {
+    function authorizeOrder(orderId, newStatus) {
       const note = prompt(
         newStatus === 'Authorized'
           ? 'Enter Redeem Code or confirmation note for client (optional):'
           : 'Enter reason for rejection (optional):'
       ) || '';
 
-      const { error } = await db
-        .from('orders')
-        .update({ status: newStatus, admin_note: note })
-        .eq('id', orderId);
-
-      if (error) return showToast('Status update nahi ho saka.', 'error');
-
-      await renderAdminOrders();
-      showToast(`Order #${orderId} marked as ${newStatus}`);
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        orders[idx].status = newStatus;
+        orders[idx].adminNote = note;
+        saveOrders(orders);
+        renderAdminOrders();
+        showToast(`Order #${orderId} marked as ${newStatus}`);
+      }
     }
 
+    // Admin Products CRUD
     function renderAdminProducts() {
       const tbody = document.getElementById('admin-products-table');
-      tbody.innerHTML = cachedProducts.map(p => `
+      const products = getProducts();
+      tbody.innerHTML = products.map(p => `
         <tr class="hover:bg-slate-900/50">
           <td class="p-4 font-semibold text-white">${p.name}</td>
           <td class="p-4 text-slate-400">${p.category}</td>
           <td class="p-4 font-bold text-emerald-400">Rs. ${p.price}</td>
-          <td class="p-4 text-slate-400 text-xs">${p.description}</td>
+          <td class="p-4 text-slate-400 text-xs">${p.desc}</td>
           <td class="p-4 text-right space-x-2">
             <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 rounded bg-cyan-600/20 text-cyan-400 hover:bg-cyan-600 hover:text-white text-xs">Edit</button>
             <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 rounded bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white text-xs">Delete</button>
@@ -871,33 +873,38 @@
       `).join('');
     }
 
-    async function saveProduct(e) {
+    function saveProduct(e) {
       e.preventDefault();
       const id = document.getElementById('edit-prod-id').value;
       const name = document.getElementById('prod-name').value.trim();
       const category = document.getElementById('prod-cat').value;
       const price = Number(document.getElementById('prod-price').value);
-      const description = document.getElementById('prod-desc').value.trim();
+      const desc = document.getElementById('prod-desc').value.trim();
 
-      const item = { id: id || ('p' + Date.now()), name, category, price, description };
-      const { error } = await db.from('products').upsert([item]);
-      if (error) return showToast('Voucher save nahi ho saka.', 'error');
+      let products = getProducts();
+      if (id) {
+        const idx = products.findIndex(p => p.id === id);
+        if (idx !== -1) products[idx] = { id, name, category, price, desc };
+        showToast('Voucher updated!');
+      } else {
+        products.push({ id: 'p' + Date.now(), name, category, price, desc });
+        showToast('New voucher added!');
+      }
 
-      showToast(id ? 'Voucher updated!' : 'New voucher added!');
+      saveProducts(products);
       resetProductForm();
-      await syncProductsFromCloud();
       renderAdminProducts();
       renderProducts();
     }
 
     function editProduct(id) {
-      const p = cachedProducts.find(item => item.id === id);
+      const p = getProducts().find(item => item.id === id);
       if (!p) return;
       document.getElementById('edit-prod-id').value = p.id;
       document.getElementById('prod-name').value = p.name;
       document.getElementById('prod-cat').value = p.category;
       document.getElementById('prod-price').value = p.price;
-      document.getElementById('prod-desc').value = p.description;
+      document.getElementById('prod-desc').value = p.desc;
       document.getElementById('prod-form-title').innerText = 'Edit Voucher';
       document.getElementById('cancel-edit-btn').classList.remove('hidden');
     }
@@ -911,36 +918,43 @@
       document.getElementById('cancel-edit-btn').classList.add('hidden');
     }
 
-    async function deleteProduct(id) {
+    function deleteProduct(id) {
       if (!confirm('Delete this voucher?')) return;
-      const { error } = await db.from('products').delete().eq('id', id);
-      if (error) return showToast('Delete nahi ho saka.', 'error');
-
-      await syncProductsFromCloud();
+      const products = getProducts().filter(p => p.id !== id);
+      saveProducts(products);
       renderAdminProducts();
       renderProducts();
       showToast('Voucher deleted.');
     }
 
+    // Admin Payment Settings
     function loadPaymentSettingsForm() {
-      document.getElementById('ep-title').value = cachedPayments.easypaisa.title;
-      document.getElementById('ep-number').value = cachedPayments.easypaisa.number;
-      document.getElementById('jc-title').value = cachedPayments.jazzcash.title;
-      document.getElementById('jc-number').value = cachedPayments.jazzcash.number;
+      const p = getPayments();
+      document.getElementById('ep-title').value = p.easypaisa.title;
+      document.getElementById('ep-number').value = p.easypaisa.number;
+      document.getElementById('jc-title').value = p.jazzcash.title;
+      document.getElementById('jc-number').value = p.jazzcash.number;
     }
 
-    async function savePaymentSettings(e) {
+    function savePaymentSettings(e) {
       e.preventDefault();
-      const updatedRow = {
-        id: 1,
-        ep_title: document.getElementById('ep-title').value.trim(),
-        ep_number: document.getElementById('ep-number').value.trim(),
-        jc_title: document.getElementById('jc-title').value.trim(),
-        jc_number: document.getElementById('jc-number').value.trim()
+      const updated = {
+        easypaisa: {
+          title: document.getElementById('ep-title').value.trim(),
+          number: document.getElementById('ep-number').value.trim()
+        },
+        jazzcash: {
+          title: document.getElementById('jc-title').value.trim(),
+          number: document.getElementById('jc-number').value.trim()
+        }
       };
+      localStorage.setItem('w4b_payments', JSON.stringify(updated));
+      showToast('Easypaisa & JazzCash accounts updated!');
+    }
 
-      const { error } = await db.from('payments').upsert([updatedRow]);
-      if (error) return showToast('Payment settings save nahi huin.', 'error');
-
-      await syncPaymentsFromCloud();
-      showToast('Easypaisa & JazzCash)
+    // ==================== BOOTSTRAP APP ====================
+    renderNav();
+    renderProducts();
+  </script>
+</body>
+</html>
